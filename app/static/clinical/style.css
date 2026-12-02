@@ -260,6 +260,7 @@ table.rep tr.item td:first-child{padding-left:1.1rem}
   body.print-report .top,
   body.print-report .report-controls,
   body.print-report .rep-top,
+  body.print-report .rec-top,
   body.print-report .no-print,
   body.print-report .sheet-count,
   body.print-report #toast{display:none!important}

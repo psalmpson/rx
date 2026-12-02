@@ -20,7 +20,7 @@ h1,h2,h3,p{margin:0}
 :focus-visible{outline:3px solid #8FC0F2;outline-offset:2px}
 
 /* ---------- header ---------- */
-.site-head{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:none;
+.site-head{position:relative;z-index:30;display:flex;align-items:center;justify-content:flex-end;gap:1rem;flex:none;
   width:100%;max-width:80rem;margin:0 auto;padding:clamp(.6rem,1.6vh,1rem) 1.25rem}
 .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink)}
 .brand-mark{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:12px;font-family:var(--serif);

@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 
 from ..admin import require_admin
+from ..xlsx_pdf import convert as xlsx_to_pdf
 from . import db, report
 from .pdf_form import render_pdf
 from .xlsx_form import fill_xlsx
@@ -161,6 +162,18 @@ def monthly_report_xlsx(month: str = "latest", pharmacy: str = "", submitted_by:
     name = "-".join(p for p in ("Clinical_Intervention_Monthly_Report", month, safe(pharmacy)) if p) + ".xlsx"
     return Response(content=data, media_type=XLSX_TYPE,
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.get("/report/pdf")
+def monthly_report_pdf(month: str = "latest", pharmacy: str = "", submitted_by: str = "",
+                       inline: bool = Query(True)):
+    month = resolve_month(month)
+    recs = db.select_records("" if month == "all" else month, pharmacy)
+    workbook = report.fill_report_xlsx(report.compute(recs), month, pharmacy.strip(), submitted_by.strip())
+    name = "-".join(p for p in ("Clinical_Intervention_Monthly_Report", month, safe(pharmacy)) if p) + ".pdf"
+    disposition = "inline" if inline else "attachment"
+    return Response(content=xlsx_to_pdf(workbook, "report.xlsx"), media_type="application/pdf",
+                    headers={"Content-Disposition": f'{disposition}; filename="{name}"'})
 
 
 # ---- admin -----------------------------------------------------------------

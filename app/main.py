@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import admin
+from . import admin, backup, pharmacies
 from .clinical import api as clinical_api
 from .clinical import db as clinical_db
 from .config import STATIC_DIR
@@ -11,9 +11,12 @@ from .nearmiss import db as nearmiss_db
 
 clinical_db.init()
 nearmiss_db.init()
+pharmacies.init()
 
 app = FastAPI(title="Rx", docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.include_router(admin.router)
+app.include_router(backup.router)
+app.include_router(pharmacies.router)
 app.include_router(clinical_api.router)
 app.include_router(nearmiss_api.router)
 

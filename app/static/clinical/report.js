@@ -87,7 +87,10 @@ $('#rep-submitted').addEventListener('input', e => {
   if (last) render(last);
   const el = $('#rep-submitted'); el.focus();
 });
-$('#rep-print').addEventListener('click', () => window.print());
+$('#rep-print').addEventListener('click', () => {
+  const q = new URLSearchParams({ month: st.month, pharmacy: st.pharmacy, submitted_by: submitted, inline: '1' });
+  window.open('/api/clinical/report/pdf?' + q, '_blank', 'noopener');
+});
 
 window.CI.onShow = view => { if (view === 'report') load(); };
 if (location.hash.startsWith('#/report')) load();

@@ -201,8 +201,43 @@ function formView(rec) {
   /* pharmacy + date + time */
   const pharmacies = [...cfg.pharmacies];
   if (rec && !pharmacies.some((p) => p.id === rec.pharmacy_id)) pharmacies.push({ id: rec.pharmacy_id, name: rec.pharmacy_name });
-  const phSel = h('select', { id: 'f-pharmacy', onchange: (e) => { f.pharmacy_id = e.target.value; if (!edit) localStorage.setItem('nm_pharmacy', f.pharmacy_id); } },
-    opt('', 'Select pharmacy…', !f.pharmacy_id), pharmacies.map((p) => opt(p.id, p.name, String(p.id) === f.pharmacy_id)));
+  const phSel = h('select', { id: 'f-pharmacy' });
+  function drawPhOptions() {
+    phSel.replaceChildren(
+      opt('__new__', '＋ Add new pharmacy…', false),
+      opt('', 'Select pharmacy…', !f.pharmacy_id),
+      ...pharmacies.map((p) => opt(p.id, p.name, String(p.id) === f.pharmacy_id)),
+    );
+    phSel.value = f.pharmacy_id ? String(f.pharmacy_id) : '';
+  }
+  drawPhOptions();
+  phSel.addEventListener('change', async (e) => {
+    if (e.target.value === '__new__') {
+      const previous = f.pharmacy_id;
+      const name = (prompt('Name of the new pharmacy') || '').trim();
+      if (!name) { e.target.value = previous ? String(previous) : ''; return; }
+      try {
+        const res = await fetch('/api/pharmacies', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not add the pharmacy.');
+        if (!pharmacies.some((p) => p.id === data.id)) pharmacies.push({ id: data.id, name: data.name });
+        pharmacies.sort((a, b) => a.name.localeCompare(b.name));
+        cfg.pharmacies = pharmacies;
+        f.pharmacy_id = String(data.id);
+        drawPhOptions();
+        if (!edit) localStorage.setItem('nm_pharmacy', f.pharmacy_id);
+        toast(data.existing ? 'Pharmacy already on the list.' : 'Pharmacy added.');
+      } catch (err) {
+        e.target.value = previous ? String(previous) : '';
+        toast(err.message || 'Could not add the pharmacy.', true);
+      }
+    } else {
+      f.pharmacy_id = e.target.value;
+      if (!edit) localStorage.setItem('nm_pharmacy', f.pharmacy_id);
+    }
+  });
   const dateIn = h('input', { type: 'date', id: 'f-date', value: f.date, onchange: (e) => { f.date = e.target.value; } });
   const timeSeg = h('div', { class: 'seg' }, cfg.times.map((t) => h('label', null,
     h('input', { type: 'radio', name: 'time', value: t.code, checked: f.time_of_day === t.code, onchange: () => { f.time_of_day = t.code; } }),

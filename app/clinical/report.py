@@ -198,6 +198,13 @@ def fill_report_xlsx(values: Dict[str, int], month: str, pharmacy: str, submitte
     sheet = etree.fromstring(files["xl/worksheets/sheet1.xml"])
     cells = {c.get("r"): c for c in sheet.iter(q("c")) if int(re.sub(r"\D", "", c.get("r"))) <= 80}
 
+    # The template's print area starts below the pharmacy/month block and its
+    # fit-to-page flag is off, so printing split the two tables over 3 pages.
+    # Include the header and scale the whole report onto one page.
+    page_pr = sheet.find(f"{q('sheetPr')}/{q('pageSetUpPr')}")
+    if page_pr is not None:
+        page_pr.set("fitToPage", "true")
+
     for ref, (kind, _, _) in SPEC.items():
         cell = cells[ref]
         if kind in ("item", "head"):
@@ -222,6 +229,7 @@ def fill_report_xlsx(values: Dict[str, int], month: str, pharmacy: str, submitte
     wb = files["xl/workbook.xml"].decode("utf8")
     wb = re.sub(r"<externalReferences>.*?</externalReferences>", "", wb, flags=re.S)
     wb = wb.replace("<calcPr ", '<calcPr fullCalcOnLoad="1" ', 1)
+    wb = wb.replace("$A$9:$E$67", "$A$2:$E$67")
     files["xl/workbook.xml"] = wb.encode("utf8")
     rels = files["xl/_rels/workbook.xml.rels"].decode("utf8")
     rels = re.sub(r'<Relationship [^>]*relationships/externalLink"[^>]*/>', "", rels)

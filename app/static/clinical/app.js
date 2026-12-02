@@ -26,6 +26,7 @@ function fieldHTML(f) {
   const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
   let ctl;
   if (f.type === 'textarea') ctl = `<textarea id="${id}" data-field="${f.k}" rows="${f.rows || 3}"${ph}></textarea>`;
+  else if (f.pharmacy) ctl = `<select id="${id}" data-field="${f.k}"><option value="__new__">＋ Add new pharmacy…</option><option value="">Select pharmacy…</option></select>`;
   else if (f.type === 'select') ctl = `<select id="${id}" data-field="${f.k}"><option value="">Select</option>${f.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
   else if (f.combo === 'drug') ctl = `<div class="combo" data-combo="drug"><input id="${id}" class="combo-input" data-field="${f.k}" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list"${ph} autocomplete="off" spellcheck="false"><div class="combo-list" role="listbox"></div></div>`;
   else ctl = `<input id="${id}" data-field="${f.k}" type="${f.type || 'text'}"${f.suggest ? ` list="dl-${f.suggest}"` : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}${f.type === 'number' ? ' inputmode="decimal"' : ''}${ph} autocomplete="off">`;
@@ -113,7 +114,7 @@ function fillForm() {
   });
   Object.keys(pads).forEach(k => pads[k].load(state.fields[k]));
   updateCounts();
-  renderChips();
+  renderPharmacyOptions();
 }
 
 function setEditUI() {
@@ -221,13 +222,41 @@ function bindForm() {
   root.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.field) {
+      if (t.dataset.field === 'pharmacy' && t.value === '__new__') return;
       state.fields[t.dataset.field] = t.value; t.closest('.field').classList.remove('invalid');
-      if (t.dataset.field === 'pharmacy') renderChips();
     }
     else if (t.dataset.note && state.checks[t.dataset.note]) state.checks[t.dataset.note].note = t.value;
   });
-  root.addEventListener('change', e => {
+  root.addEventListener('change', async e => {
     const t = e.target;
+    if (t.dataset.field === 'pharmacy') {
+      const previous = state.fields.pharmacy || '';
+      if (t.value === '__new__') {
+        const name = (prompt('Name of the new pharmacy') || '').trim();
+        if (!name) { t.value = previous; return; }
+        try {
+          const res = await fetch('/api/pharmacies', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Could not add the pharmacy.');
+          if (!pharmacyNames.some(n => n.toLowerCase() === data.name.toLowerCase())) pharmacyNames.push(data.name);
+          pharmacyNames.sort((a, b) => a.localeCompare(b));
+          state.fields.pharmacy = data.name;
+          renderPharmacyOptions();
+          const sel = $('[data-field="pharmacy"]');
+          if (sel) { sel.value = data.name; sel.closest('.field').classList.remove('invalid'); }
+          toast(data.existing ? 'Pharmacy already on the list.' : 'Pharmacy added.');
+        } catch (err) {
+          t.value = previous;
+          toast(err.message || 'Could not add the pharmacy.', 'error');
+        }
+      } else {
+        state.fields.pharmacy = t.value;
+      }
+      return;
+    }
     if (!t.dataset.check) return;
     const k = t.dataset.check;
     if (t.checked) state.checks[k] = { on: true, note: $(`[data-note="${k}"]`).value };
@@ -242,7 +271,7 @@ function bindForm() {
     if (chip) {
       const k = chip.dataset.fill, el = $(`[data-field="${k}"]`);
       state.fields[k] = chip.dataset.value; el.value = chip.dataset.value;
-      el.closest('.field').classList.remove('invalid'); renderChips();
+      el.closest('.field').classList.remove('invalid'); renderPharmacyOptions();
     }
   });
 
@@ -513,23 +542,24 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-/* ---------- pharmacy suggestions ---------- */
+/* ---------- shared pharmacy dropdown ---------- */
 let pharmacyNames = [];
 async function loadPharmacies() {
   try {
-    const res = await fetch('/api/clinical/pharmacies', { cache: 'no-store' });
+    const res = await fetch('/api/pharmacies', { cache: 'no-store' });
     if (res.ok) pharmacyNames = (await res.json()).map(p => p.name);
-  } catch { /* suggestions are optional */ }
-  renderChips();
+  } catch { /* the dropdown still lets you type a new name through Add new */ }
+  renderPharmacyOptions();
 }
-function renderChips() {
-  const dl = $('#dl-pharmacy');
-  if (dl) dl.innerHTML = pharmacyNames.map(n => `<option value="${esc(n)}"></option>`).join('');
-  const box = $('[data-chips="pharmacy"]');
-  if (!box) return;
-  const cur = String(state.fields.pharmacy || '').trim().toLowerCase();
-  box.innerHTML = pharmacyNames.slice(0, 6).map(n =>
-    `<button type="button" class="chip${n.toLowerCase() === cur ? ' on' : ''}" data-fill="pharmacy" data-value="${esc(n)}">${esc(n)}</button>`).join('');
+function renderPharmacyOptions() {
+  const sel = $('[data-field="pharmacy"]');
+  if (!sel) return;
+  const current = String(state.fields.pharmacy || '');
+  const names = pharmacyNames.slice();
+  if (current && !names.some(n => n.toLowerCase() === current.toLowerCase())) names.push(current);
+  sel.innerHTML = '<option value="__new__">＋ Add new pharmacy…</option><option value="">Select pharmacy…</option>' +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value = current;
 }
 
 const monthLabel = v => {

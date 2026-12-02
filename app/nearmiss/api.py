@@ -320,6 +320,32 @@ def delete_record(rid: int):
     return {"ok": True}
 
 
+class DeleteBody(BaseModel):
+    month: str = "all"
+    pharmacy_id: Optional[int] = None
+    dry_run: bool = True
+
+
+@router.post("/admin/delete-matching", dependencies=[Depends(require_admin)])
+def delete_matching(body: DeleteBody):
+    where, args = [], []
+    if body.month and body.month != "all":
+        if not MONTH_RE.match(body.month):
+            raise err("Choose a valid month.")
+        where.append("substr(date,1,7)=?")
+        args.append(body.month)
+    if body.pharmacy_id:
+        where.append("pharmacy_id=?")
+        args.append(int(body.pharmacy_id))
+    clause = (" WHERE " + " AND ".join(where)) if where else ""
+    with closing(db.connect()) as con:
+        ids = [r["id"] for r in con.execute("SELECT id FROM nm_records" + clause, args).fetchall()]
+        if not body.dry_run and ids:
+            con.executemany("DELETE FROM nm_records WHERE id=?", [(i,) for i in ids])
+            con.commit()
+    return {"count": len(ids), "deleted": not body.dry_run}
+
+
 @router.get("/months")
 def months():
     with closing(db.connect()) as con:

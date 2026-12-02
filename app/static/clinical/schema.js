@@ -17,7 +17,7 @@ const SCHEMA = {
 const FIELDS = {
   patient: [
     { k: 'date',     label: 'Date', type: 'date', req: true },
-    { k: 'pharmacy', label: 'Pharmacy', req: true, suggest: 'pharmacy' },
+    { k: 'pharmacy', label: 'Pharmacy', req: true, pharmacy: true },
     { k: 'ward',     label: 'Ward' },
     { k: 'mrn',      label: 'Pharmacy MRN' },
     { k: 'initials', label: 'Patient initials', req: true },

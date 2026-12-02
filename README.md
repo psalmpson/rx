@@ -16,19 +16,24 @@ Open `http://localhost:8080/` and choose a tool from the two tiles:
 | Blue theme | Gold/yellow theme |
 | `/clinical/` | `/nearmiss/` |
 
-The **Settings** panel on the home page is protected by `ADMIN_PIN` and manages both tools:
-near-miss pharmacies/drugs, clinical pharmacies, backups and other maintenance actions.
+The **Settings** panel on the home page is protected by `ADMIN_PIN`. It is one page for
+both tools: shared pharmacies (add, rename, hide and merge), the shared drug list, a full
+backup/restore, and bulk deletion of either tool's records.
 
 ## Quick start
 
 ```bash
 # 1. Set a real PIN in docker-compose.yml (ADMIN_PIN)
-# 2. Build and start
-docker compose up -d --build
+# 2. Pull the published image and start
+docker compose up -d
 
 # 3. Open the dashboard
 xdg-open http://localhost:8080
 ```
+
+`docker-compose.yml` pulls `ghcr.io/psalmpson/rx:latest` by default. To build from the local
+source instead, uncomment `build: .` and comment out the `image:` line, then run
+`docker compose up -d --build`.
 
 The SQLite database is stored in `./data/rx.db` by default and survives container rebuilds.
 
@@ -63,12 +68,15 @@ DB_PATH="$PWD/data/rx.db" ADMIN_PIN=change-me \
 - Intervention form with patient, drug, disease, pharmacist and outcome fields.
 - Records list with search/filter, edit, delete and per-record **Download Excel**,
   **Download PDF** and **Print**.
-- Printing opens the generated PDF form inline, so the printed page matches the Excel form.
-- Monthly report with pharmacy/month filters, totals, Excel export and print.
+- The pharmacy field is a shared dropdown with **Add new pharmacy…** at the top.
+- Printing a record opens the generated PDF form inline.
+- Monthly report with pharmacy/month filters, totals, Excel export and print. **Print**
+  opens the same workbook rendered as a PDF, including the pharmacy/month header.
 
 ### Near-miss error log
 
-- Step-by-step near-miss form with the same searchable drug picker.
+- Step-by-step near-miss form with the same searchable drug picker and shared pharmacy
+  dropdown (also with **Add new pharmacy…** at the top).
 - Records list styled like the clinical records list, with search and stats.
 - Monthly summary report with pharmacy/month filters.
 - **Download Excel** and **Print** both produce the same workbook layout; print opens the
@@ -80,7 +88,8 @@ DB_PATH="$PWD/data/rx.db" ADMIN_PIN=change-me \
 
 - Everything lives in one SQLite file (`DB_PATH`).
 - Back up by copying `data/rx.db` (or the mounted `/data` directory) while the app is stopped.
-- The clinical Settings panel also exposes database backup/restore endpoints.
+- Settings also has **Download full backup**, which exports both tools' records and lists in
+  one JSON file. Restoring that file replaces the current data.
 
 ## API
 
@@ -99,12 +108,17 @@ Admin-only endpoints accept the `X-Admin-Pin` header.
 
 - `app/clinical/pdf_form.py` renders the printable clinical intervention form.
 - `app/clinical/xlsx_form.py` fills the official clinical Excel workbook.
+- `app/clinical/report.py` fills the monthly report workbook; its print area and fit-to-page
+  settings are fixed so the header and both tables print on one page.
+- `app/xlsx_pdf.py` converts the monthly workbook to PDF with headless LibreOffice, which is
+  why the image includes `libreoffice-calc-nogui`.
+- `app/pharmacies.py` is the shared pharmacy list and merge logic.
 - `app/nearmiss/pdf_report.py` renders the printable near-miss summary/log PDF.
 - `app/nearmiss/xlsx_report.py` builds the matching near-miss Excel workbook.
 - Static front ends live in `app/static/`.
 
 ## Container image
 
-`.github/workflows/docker.yml` builds and publishes `ghcr.io/psalmpson/rx:latest` on every
-push to `main`. To use the published image instead of building locally, uncomment the
-`image:` line in `docker-compose.yml`.
+`.github/workflows/docker.yml` builds and publishes the public
+`ghcr.io/psalmpson/rx:latest` image on every push to `main`. `docker-compose.yml` uses that
+image by default.
