@@ -21,7 +21,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- header ---------- */
 .site-head{position:relative;z-index:30;display:flex;align-items:center;justify-content:flex-end;gap:1rem;flex:none;
-  width:100%;max-width:80rem;margin:0 auto;padding:clamp(.6rem,1.6vh,1rem) 1.25rem}
+  width:100%;max-width:80rem;margin:0 auto;padding:clamp(.35rem,1.1vh,.8rem) 1.25rem}
 .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink)}
 .brand-mark{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:12px;font-family:var(--serif);
   font-weight:700;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,var(--blue-deep),var(--blue) 55%,var(--gold));
@@ -34,26 +34,26 @@ h1,h2,h3,p{margin:0}
 .settings-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
 
 /* ---------- hero ---------- */
-main{width:100%;max-width:80rem;margin:0 auto;padding:clamp(.5rem,1.8vh,1.5rem) 1.25rem clamp(.8rem,2vh,2rem);
-  flex:1;display:flex;flex-direction:column;justify-content:center}
-.hero{text-align:center;padding:clamp(.6rem,2.2vh,2rem) 1rem clamp(.8rem,2vh,1.6rem)}
+main{width:100%;max-width:80rem;margin:0 auto;padding:clamp(.2rem,.8vh,.6rem) 1.25rem clamp(.5rem,1.2vh,1rem);
+  flex:1;display:flex;flex-direction:column;justify-content:flex-start}
+.hero{text-align:center;padding:clamp(.2rem,.8vh,.7rem) 1rem clamp(.6rem,1.8vh,1.3rem)}
 .eyebrow{font-size:clamp(.68rem,.9vw,.78rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep)}
-.hero h1{font-family:var(--serif);font-size:clamp(1.7rem,3.4vw,3.1rem);font-weight:600;line-height:1.08;margin:.4rem 0 .5rem;letter-spacing:-.01em}
+.hero h1{font-family:var(--serif);font-size:clamp(1.7rem,3.4vw,3.1rem);font-weight:600;line-height:1.08;margin:.3rem 0 .4rem;letter-spacing:-.01em}
 .lede{max-width:39rem;margin:0 auto;color:var(--muted);font-size:clamp(.92rem,1.2vw,1.06rem)}
 
 /* ---------- tiles ---------- */
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,2vw,1.5rem);width:100%;max-width:72rem;margin:0 auto;align-items:stretch}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.6rem);width:100%;max-width:66rem;margin:0 auto;align-items:stretch}
 .tile{position:relative;display:flex;flex-direction:column;text-decoration:none;background:var(--surface);
-  border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .tile:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(27,42,58,.15)}
 .tile-clinical:hover{border-color:#9CC4F0}
 .tile-nearmiss:hover{border-color:#EBCB6D}
-.tile-art{position:relative;display:grid;place-items:center;height:clamp(8.5rem,21vh,15rem);overflow:hidden}
-.tile-clinical .tile-art{background:radial-gradient(circle at 50% 35%,#DCEAFB, #EEF6FF 62%, #F8FBFF)}
-.tile-nearmiss .tile-art{background:radial-gradient(circle at 50% 35%,#FCEFC4, #FEF8E6 62%, #FFFDF6)}
+.tile-art{position:relative;display:grid;place-items:center;height:clamp(9rem,43vh,30rem);overflow:hidden}
+.tile-clinical .tile-art{background:radial-gradient(circle at 50% 38%,#DCEAFB, #EEF6FF 62%, #F8FBFF)}
+.tile-nearmiss .tile-art{background:radial-gradient(circle at 50% 38%,#FCEFC4, #FEF8E6 62%, #FFFDF6)}
 .tile-art::after{content:"";position:absolute;inset:auto 12% 0;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
-.tile-art img{width:clamp(8rem,19vh,13.5rem);height:clamp(8rem,19vh,13.5rem);object-fit:contain;filter:drop-shadow(0 12px 22px rgba(27,42,58,.16));transition:transform .25s ease}
+.tile-art img{width:clamp(9.5rem,34vh,24rem);height:clamp(9.5rem,34vh,24rem);object-fit:contain;filter:drop-shadow(0 12px 22px rgba(27,42,58,.16));transition:transform .25s ease}
 .tile:hover .tile-art img{transform:scale(1.035)}
 .tile-body{padding:clamp(.9rem,1.6vh,1.4rem) clamp(1rem,1.6vw,1.6rem) clamp(1rem,1.8vh,1.5rem);display:flex;flex-direction:column;gap:.35rem;flex:1}
 .tile-kicker{font-size:.7rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
@@ -64,7 +64,7 @@ main{width:100%;max-width:80rem;margin:0 auto;padding:clamp(.5rem,1.8vh,1.5rem) 
 .tile-go{margin-left:auto;font-weight:700}
 .tile-clinical .tile-go{color:var(--blue-deep)}
 .tile-nearmiss .tile-go{color:var(--gold-deep)}
-.footnote{max-width:72rem;margin:clamp(1rem,2.5vh,2.25rem) auto 0;text-align:center;color:var(--muted);font-size:.84rem}
+.footnote{max-width:66rem;margin:clamp(.7rem,1.8vh,1.6rem) auto 0;text-align:center;color:var(--muted);font-size:.84rem}
 code{background:var(--line-soft);padding:0 .3rem;border-radius:4px;font-size:.9em}
 
 /* ---------- buttons and fields ---------- */
@@ -137,26 +137,31 @@ dialog::backdrop{background:rgba(27,42,58,.52)}
 
 /* Two tiles stay side by side on tablets and small laptops; only phones stack. */
 @media (max-width:900px){
-  .tiles{gap:.8rem}
+  .tiles{gap:.9rem}
   .tile-body{padding:1rem 1.1rem 1.1rem}
-  .tile-art{height:clamp(7.5rem,18vh,11rem)}
-  .tile-art img{width:clamp(7rem,16vh,10rem);height:clamp(7rem,16vh,10rem)}
 }
 @media (max-width:620px){
   .tiles{grid-template-columns:1fr;max-width:32rem}
-  .tile-art{height:10.5rem}
-  .tile-art img{width:9.5rem;height:9.5rem}
+  .tile-art{height:clamp(10rem,30vh,15rem)}
+  .tile-art img{width:clamp(9rem,26vh,13rem);height:clamp(9rem,26vh,13rem)}
   .brand-text{display:none}
-  .hero{padding-top:.9rem}
+  .hero{padding-top:.6rem}
   dialog{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
   #pin-dialog{width:calc(100vw - 2rem);height:auto;max-height:90dvh;border-radius:16px}
 }
-/* Short desktop screens: shrink the artwork so the whole page fits without scrolling. */
-@media (min-width:901px) and (max-height:760px){
-  .hero h1{font-size:clamp(1.7rem,2.6vw,2.4rem)}
-  .hero{padding-top:.5rem;padding-bottom:.8rem}
-  .tile-art{height:clamp(7rem,17vh,10rem)}
-  .tile-art img{width:clamp(6.5rem,15vh,9rem);height:clamp(6.5rem,15vh,9rem)}
+/* Short screens: trim the artwork and spacing so the whole page still fits. */
+/* Tall screens: widen the pair so the cards stay close to square. */
+@media (min-height:1000px){
+  .tiles{max-width:74rem}
+}
+@media (max-height:620px){
+  .hero{padding-top:.15rem;padding-bottom:.55rem}
+  .hero h1{font-size:clamp(1.55rem,2.8vw,2.2rem);margin:.2rem 0 .3rem}
+  .lede{font-size:.88rem}
+  .tile-art{height:clamp(7rem,36vh,12rem)}
+  .tile-art img{width:clamp(6.5rem,28vh,9rem);height:clamp(6.5rem,28vh,9rem)}
+  .tile-body{padding-top:.75rem;padding-bottom:.85rem;gap:.25rem}
+  .tile-meta{padding-top:.5rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
