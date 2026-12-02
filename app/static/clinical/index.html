@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E3A6B">
+  <title>Clinical interventions · Rx</title>
+  <link rel="icon" href="/images/clinical.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" title="Back to the Rx home page">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g transform="rotate(-40 13 13)"><rect x="2" y="8" width="22" height="10" rx="5" fill="#fff"/><path d="M13 8h6a5 5 0 0 1 0 10h-6z" fill="#8FC0F2"/></g></svg>
+      <span>Clinical interventions</span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#/new" data-tab="new">New</a>
+      <a href="#/records" data-tab="records">Records</a>
+      <a href="#/report" data-tab="report"><span class="long">Monthly report</span><span class="short">Report</span></a>
+    </nav>
+    <a class="home-btn" href="/" title="Rx home and settings" aria-label="Rx home and settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <!-- New / edit -->
+    <div id="view-new">
+      <div class="wrap">
+        <div id="edit-banner" class="banner" hidden>
+          <span id="edit-text"></span>
+          <button type="button" class="link" id="edit-cancel">Cancel editing</button>
+        </div>
+        <div class="form-layout">
+          <nav class="secnav" id="secnav" aria-label="Form sections"></nav>
+          <div>
+            <div id="form-sections"></div>
+            <div class="actions">
+              <button type="button" class="btn ghost" id="btn-clear">Clear form</button>
+              <button type="button" class="btn primary" id="btn-save">Save intervention</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Records -->
+    <div id="view-records" hidden>
+      <div class="wrap">
+        <div class="rec-top">
+          <h1>Records</h1>
+          <button type="button" class="btn ghost" id="btn-export">Export CSV</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="filters">
+          <div class="field grow"><label for="q">Search</label><input id="q" type="search" placeholder="Initials, MRN, drug, condition, pharmacist"></div>
+          <div class="field"><label for="f-pharmacy">Pharmacy</label><select id="f-pharmacy"><option value="">All</option></select></div>
+          <div class="field"><label for="f-from">From</label><input id="f-from" type="date"></div>
+          <div class="field"><label for="f-to">To</label><input id="f-to" type="date"></div>
+        </div>
+        <div class="rec-head" aria-hidden="true"><span>Date</span><span>Patient</span><span>Drug</span><span>Problem</span><span>Result</span></div>
+        <div id="rec-list"></div>
+      </div>
+    </div>
+
+    <!-- Monthly report -->
+    <div id="view-report" hidden>
+      <div class="wrap">
+        <div class="rec-top">
+          <h1>Monthly report</h1>
+          <div class="rep-actions">
+            <a class="btn ghost" id="rep-xlsx" href="/api/clinical/report/xlsx" download>Download Excel</a>
+            <button type="button" class="btn primary" id="rep-print">Print</button>
+          </div>
+        </div>
+        <div class="filters report-controls">
+          <div class="field"><label for="rep-month">Month</label><select id="rep-month"></select></div>
+          <div class="field grow"><label for="rep-pharmacy">Pharmacy</label><select id="rep-pharmacy"></select></div>
+          <div class="field grow"><label for="rep-submitted">Submitted by</label><input id="rep-submitted" type="text" placeholder="Name for the report" autocomplete="off"></div>
+        </div>
+        <div id="report-sheet"></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <dialog id="pin-dialog" aria-labelledby="pin-title"></dialog>
+  <datalist id="dl-pharmacy"></datalist>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="schema.js"></script>
+  <script src="app.js"></script>
+  <script src="report.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B2A3A">
+  <title>Rx · Pharmacy quality and safety</title>
+  <link rel="icon" href="/images/clinical.png">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">Rx</span>
+      <span class="brand-text">Pharmacy quality <b>&amp;</b> safety</span>
+    </a>
+    <button type="button" class="settings-btn" id="btn-settings" aria-label="Settings" title="Settings (admin PIN required)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">National Health Fund · Pharmacy services</p>
+      <h1>Choose a workspace</h1>
+      <p class="lede">Two connected tools for recording and reporting pharmacy interventions and near-miss errors.</p>
+    </section>
+
+    <section class="tiles" aria-label="Workspaces">
+      <a class="tile tile-clinical" href="/clinical/">
+        <span class="tile-art"><img src="/images/clinical.png" alt="Pharmacists reviewing a clinical intervention form"></span>
+        <span class="tile-body">
+          <span class="tile-kicker">Clinical</span>
+          <span class="tile-title">Clinical interventions</span>
+          <span class="tile-text">Record interventions, review the records list, and produce the monthly report.</span>
+          <span class="tile-meta"><span data-count="clinical">—</span> records <span class="tile-go" aria-hidden="true">Open →</span></span>
+        </span>
+      </a>
+
+      <a class="tile tile-nearmiss" href="/nearmiss/">
+        <span class="tile-art"><img src="/images/near-miss.png" alt="Pharmacists reviewing a near-miss medicine"></span>
+        <span class="tile-body">
+          <span class="tile-kicker">Near miss</span>
+          <span class="tile-title">Near miss error</span>
+          <span class="tile-text">Log near misses, review the records list, and produce the monthly summary report.</span>
+          <span class="tile-meta"><span data-count="nearmiss">—</span> records <span class="tile-go" aria-hidden="true">Open →</span></span>
+        </span>
+      </a>
+    </section>
+
+    <p class="footnote">Records stay in this container. Back up the <code>/data</code> volume regularly; the shared admin PIN is set with <code>ADMIN_PIN</code>.</p>
+  </main>
+
+  <dialog id="pin-dialog" aria-labelledby="pin-title"></dialog>
+  <dialog id="admin-dialog" aria-labelledby="adm-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="dashboard.js"></script>
+</body>
+</html>
