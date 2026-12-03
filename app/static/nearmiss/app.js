@@ -72,7 +72,36 @@ function modal({ title, body, ok = 'Confirm', danger = false }) {
 
 const pad = (n) => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const fmtDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fmtDate = (iso) => {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || '');
+};
+const parseDMY = (s) => {
+  const m = String(s || '').trim().match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
+  if (!m) return '';
+  const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  return `${y}-${pad(mo)}-${pad(d)}`;
+};
+function dateControl(value, onChange) {
+  const text = h('input', { type: 'text', id: 'f-date', maxlength: '10', placeholder: 'dd/mm/yyyy', autocomplete: 'off', value: fmtDate(value) });
+  const pick = h('button', { type: 'button', class: 'date-pick', 'aria-label': 'Choose date', tabindex: '-1' },
+    h('svg', { width: '16', height: '16', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      h('rect', { x: '3', y: '5', width: '18', height: '16', rx: '2' }), h('path', { d: 'M8 3v4M16 3v4M3 10h18' })));
+  const native = h('input', { type: 'date', tabindex: '-1', 'aria-hidden': 'true', class: 'date-native', value: value || '' });
+  text.addEventListener('input', () => {
+    const iso = parseDMY(text.value) || '';
+    onChange(iso);
+    native.value = iso;
+  });
+  text.addEventListener('blur', () => { const iso = parseDMY(text.value); if (iso) text.value = fmtDate(iso); });
+  native.addEventListener('change', () => { onChange(native.value); text.value = fmtDate(native.value); });
+  pick.addEventListener('click', () => {
+    native.value = parseDMY(text.value) || '';
+    if (native.showPicker) native.showPicker(); else native.focus();
+  });
+  return h('div', { class: 'date-control' }, text, pick, native);
+}
 const monthLabel = (m) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); };
 const labelOf = (list, key, prop = 'label') => (list.find((x) => (x.key ?? x.code) === key) || {})[prop] || key;
 function monthOptions(extra = []) {
@@ -238,7 +267,7 @@ function formView(rec) {
       if (!edit) localStorage.setItem('nm_pharmacy', f.pharmacy_id);
     }
   });
-  const dateIn = h('input', { type: 'date', id: 'f-date', value: f.date, onchange: (e) => { f.date = e.target.value; } });
+  const dateIn = dateControl(f.date, (iso) => { f.date = iso; });
   const timeSeg = h('div', { class: 'seg' }, cfg.times.map((t) => h('label', null,
     h('input', { type: 'radio', name: 'time', value: t.code, checked: f.time_of_day === t.code, onchange: () => { f.time_of_day = t.code; } }),
     h('span', null, h('b', null, t.name), h('small', null, t.range)))));

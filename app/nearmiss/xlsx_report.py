@@ -45,7 +45,7 @@ def build_workbook(rep):
     info = [("NAME OF PHARMACY:", pharm, "NAME OF DEPARTMENT:", meta.get("department", "")),
             ("SUBMITTED BY:", meta.get("submitted_by", ""), None, None),
             ("MONTH:", month_label, None, None),
-            ("DATE:", dt.date.today().strftime("%d %B %Y"), None, None)]
+            ("DATE:", dt.date.today().strftime("%d/%m/%Y"), None, None)]
     for i, (a, b, e, f) in enumerate(info):
         r = 3 + i
         put(f"A{r}", a, bold=True, fill=soft)
@@ -197,7 +197,7 @@ def build_workbook(rep):
             c.font = Font(name="Arial", size=10)
             c.border = box
             c.alignment = Alignment(wrap_text=True, vertical="top")
-        row[2].number_format = "dd mmm yyyy"
+        row[2].number_format = "dd/mm/yyyy"
     lg.freeze_panes = "A2"
     lg.auto_filter.ref = lg.dimensions
     lg.page_setup.orientation = "landscape"

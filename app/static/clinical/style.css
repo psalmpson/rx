@@ -68,6 +68,14 @@ textarea{resize:vertical;line-height:1.45}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px #B9D6F5}
 .field.invalid input,.field.invalid select{border-color:var(--danger);background:var(--danger-wash)}
 .field.invalid::after{content:"Required";color:var(--danger);font-size:.82rem;font-weight:600}
+.panel.invalid{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-wash)}
+.group.invalid{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-wash)}
+.group.invalid h3{background:var(--danger-wash);color:var(--danger)}
+.date-control{position:relative;display:flex;min-width:0}
+.date-control input[type=text]{padding-right:2.75rem}
+.date-pick{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:2rem;height:2rem;border:0;border-radius:6px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.date-pick:hover{background:var(--brand-wash);color:var(--brand-deep)}
+.date-native{position:absolute;right:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
 
 /* option groups */
 .groups{display:grid;gap:1rem}

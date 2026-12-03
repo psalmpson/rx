@@ -79,7 +79,7 @@ def _summary(rep):
         [P("NAME OF PHARMACY:", HEAD), P(pharm), P("NAME OF DEPARTMENT:", HEAD), P(meta.get("department", "") or "")],
         [P("SUBMITTED BY:", HEAD), P(meta.get("submitted_by", "") or ""), "", ""],
         [P("MONTH:", HEAD), P(month_label), "", ""],
-        [P("DATE:", HEAD), P(dt.date.today().strftime("%d %B %Y")), "", ""],
+        [P("DATE:", HEAD), P(dt.date.today().strftime("%d/%m/%Y")), "", ""],
     ]
     it = Table(info, colWidths=[32 * mm, 55 * mm, 34 * mm, 50 * mm])
     it.setStyle(TableStyle([
@@ -198,7 +198,7 @@ def _log(rep):
                    for a in x["actions"]]
         rows.append([
             P(x["id"], BODY_SM), P(x["pharmacy_name"], BODY_SM),
-            P(dt.date.fromisoformat(x["date"]).strftime("%d %b %Y"), BODY_SM),
+            P(dt.date.fromisoformat(x["date"]).strftime("%d/%m/%Y"), BODY_SM),
             P(tm[x["time_of_day"]], BODY_SM), P(staff, BODY_SM), P(people, BODY_SM), P(by, BODY_SM),
             P(x["drug_name"], BODY_SM), P(tp[x["error_type"]], BODY_SM),
             P("; ".join(cause[c] for c in x["causes"]), BODY_SM),

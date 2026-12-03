@@ -59,10 +59,10 @@ def q(tag: str) -> str:
     return f"{{{MAIN}}}{tag}"
 
 
-def mdy(s: Any) -> str:
+def dmy(s: Any) -> str:
     try:
         y, m, d = str(s).split("-")
-        return f"{m}/{d}/{y}"
+        return f"{d}/{m}/{y}"
     except ValueError:
         return str(s or "")
 
@@ -237,7 +237,7 @@ def fill_xlsx(record: Dict[str, Any]) -> bytes:
     # header strip (row 7)
     fh = dict(fields)
     fh["wthgt"] = " / ".join(p for p in (s("weight"), s("height")) if p)
-    fh["date"] = mdy(s("date"))
+    fh["date"] = dmy(s("date"))
     for key, ref in HEADER_CELLS.items():
         val = str(fh.get(key) or "").replace("\n", ", ").strip()
         if val:
@@ -278,7 +278,7 @@ def fill_xlsx(record: Dict[str, Any]) -> bytes:
     if s("team_leader"):
         wb.write("B44", [(s("team_leader"), wb.ink_rpr(11))], shrink=False)
     if s("signed_date"):
-        wb.write("C46", [(mdy(s("signed_date")), wb.ink_rpr(11))], shrink=False)
+        wb.write("C46", [(dmy(s("signed_date")), wb.ink_rpr(11))], shrink=False)
 
     # signature images
     extra: Dict[str, bytes] = {}
@@ -303,4 +303,6 @@ def fill_xlsx(record: Dict[str, Any]) -> bytes:
             ct = ct.replace("<Override", '<Default Extension="png" ContentType="image/png"/><Override', 1)
         wb.files["[Content_Types].xml"] = ct.encode("utf8")
 
+    wb.files["xl/sharedStrings.xml"] = wb.files["xl/sharedStrings.xml"].replace(
+        b"mm/dd/yyyy", b"dd/mm/yyyy")
     return wb.save(extra)

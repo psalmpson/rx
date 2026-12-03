@@ -4,6 +4,7 @@
   --warn: #9a5b00; --warn-bg: #fdf1dc; --danger: #b3261e; --danger-bg: #fbe9e7; --ok: #1d6b3a;
   --shadow: 0 1px 2px rgba(64,48,10,.06), 0 4px 14px rgba(64,48,10,.05);
   --radius: 12px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -22,14 +23,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- top bar */
 .topbar { background: linear-gradient(120deg, var(--primary-dark), var(--primary) 70%, #C08A00); border-bottom: 1px solid rgba(122,87,0,.35); position: sticky; top: 0; z-index: 20; color: #fff; }
 .topbar-in { max-width: 1120px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 20px; min-height: 56px; }
-.brand { font-weight: 700; font-size: 1.1rem; text-decoration: none; color: #fff; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: .6rem; font-family: var(--serif); font-weight: 600; font-size: 1.15rem; text-decoration: none; color: #fff; white-space: nowrap; }
+.brand svg { flex: none; }
 .tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
 .tabs a { padding: 16px 12px 13px; text-decoration: none; color: rgba(255,255,255,.82); font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabs a:hover { color: #fff; }
 .tabs a.on { color: #fff; border-bottom-color: #FFD966; }
 .gear { color: #fff; padding: 8px; border-radius: 8px; display: grid; place-items: center; }
 .gear:hover, .gear.on { color: #fff; background: rgba(255,255,255,.18); }
-@media (max-width: 560px) { .brand { display: none; } .topbar-in { gap: 8px; } }
+@media (max-width: 560px) { .brand span { display: none; } .topbar-in { gap: 8px; } }
 
 main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 96px; outline: none; }
 .page-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; justify-content: space-between; margin-bottom: 20px; }
@@ -56,6 +58,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .invalid input, .invalid select, .invalid .combo-input, .invalid .seg, .invalid .tiles { border-color: var(--danger); }
 .field-error { color: var(--danger); font-size: .9rem; margin-top: 6px; display: none; }
 .invalid > .field-error { display: block; }
+.date-control { position: relative; display: flex; min-width: 0; }
+.date-control input[type=text] { padding-right: 42px; }
+.date-pick { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.date-pick:hover { background: var(--tint); color: var(--primary-dark); }
+.date-native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); }
 .btn:hover { border-color: var(--primary); }

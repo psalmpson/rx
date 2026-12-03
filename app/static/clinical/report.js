@@ -7,9 +7,9 @@ let submitted = '';
 try { submitted = localStorage.getItem('ci-submitted-by') || ''; } catch { /* optional */ }
 let last = null;
 
-const todayMDY = () => {
+const todayDMY = () => {
   const d = new Date();
-  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 };
 const rowHTML = r => `<tr class="${r.kind}"><td>${esc(r.label)}</td><td class="num">${r.value ?? ''}</td></tr>`;
 
@@ -32,7 +32,7 @@ function render(data) {
     ['Name of pharmacy', st.pharmacy || 'All pharmacies'],
     ['Department', 'In and Out Patient'],
     ['Submitted by', submitted || '\u00a0'],
-    ['Date', todayMDY()],
+    ['Date', todayDMY()],
     ['Month', monthLabel(st.month)],
   ];
   $('#report-sheet').innerHTML = `

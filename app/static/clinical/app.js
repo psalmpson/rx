@@ -4,16 +4,56 @@
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const parseDMY = s => {
+  const m = String(s || '').trim().match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
+  if (!m) return '';
+  const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+const dateText = iso => {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
 
-const REQUIRED = ['date', 'pharmacy', 'initials', 'drug_name'];
+const REQUIRED = ['date', 'pharmacy', 'initials', 'drug_name', 'pharmacist', 'team_leader', 'signed_date'];
+const REQUIRED_CHECKS = {
+  recommend: 'recommendation',
+  result: 'result of recommendation',
+  outcome: 'expected outcome',
+};
+const REQUIRED_SECTIONS = new Set(Object.keys(REQUIRED_CHECKS));
 const CHECK_SECTIONS = ['problem', 'action', 'recommend', 'result', 'outcome'];
 const sectionTitle = id => SCHEMA.sections.find(s => s.id === id).title;
 
 /* ---------- state ---------- */
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const remembered = () => { try { return JSON.parse(localStorage.getItem('ci-defaults') || '{}'); } catch { return {}; } };
-const remember = f => { try { localStorage.setItem('ci-defaults', JSON.stringify({ pharmacy: f.pharmacy || '', pharmacist: f.pharmacist || '', team_leader: f.team_leader || '' })); } catch {} };
-const blank = () => ({ fields: { date: today(), signed_date: today(), ...remembered() }, checks: {} });
+const remembered = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem('ci-defaults') || '{}');
+    return v && typeof v === 'object' ? v : {};
+  } catch { return {}; }
+};
+const remember = (fields = {}, checks = {}) => {
+  const outcome = {};
+  Object.entries(checks).forEach(([k, v]) => { if (k.startsWith('out_') && v) outcome[k] = v; });
+  try {
+    localStorage.setItem('ci-defaults', JSON.stringify({
+      pharmacy: fields.pharmacy || '',
+      pharmacist: fields.pharmacist || '',
+      team_leader: fields.team_leader || '',
+      ward: fields.ward || '',
+      hours: fields.hours || '',
+      outcome,
+    }));
+  } catch { /* private mode or storage full */ }
+};
+const blank = () => {
+  const { outcome = {}, ...fields } = remembered();
+  const checks = {};
+  Object.entries(outcome || {}).forEach(([k, v]) => { if (k.startsWith('out_') && v) checks[k] = v; });
+  return { fields: { date: today(), signed_date: today(), ...fields }, checks };
+};
 
 let state = blank();
 let editingId = null;
@@ -21,6 +61,16 @@ let records = [];
 const pads = {};
 
 /* ---------- form rendering ---------- */
+function dateFieldHTML(k, id, req) {
+  return `<div class="date-control">
+    <input id="${id}" data-field="${k}" data-date-text="${k}" type="text" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"${req ? ' aria-required="true"' : ''}>
+    <button type="button" class="date-pick" data-date-pick="${k}" aria-label="Choose date" tabindex="-1">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+    </button>
+    <input type="date" data-date-native="${k}" tabindex="-1" aria-hidden="true" class="date-native">
+  </div>`;
+}
+
 function fieldHTML(f) {
   const id = 'f_' + f.k;
   const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
@@ -28,6 +78,7 @@ function fieldHTML(f) {
   if (f.type === 'textarea') ctl = `<textarea id="${id}" data-field="${f.k}" rows="${f.rows || 3}"${ph}></textarea>`;
   else if (f.pharmacy) ctl = `<select id="${id}" data-field="${f.k}"><option value="__new__">＋ Add new pharmacy…</option><option value="">Select pharmacy…</option></select>`;
   else if (f.type === 'select') ctl = `<select id="${id}" data-field="${f.k}"><option value="">Select</option>${f.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+  else if (f.type === 'date') ctl = dateFieldHTML(f.k, id, f.req);
   else if (f.combo === 'drug') ctl = `<div class="combo" data-combo="drug"><input id="${id}" class="combo-input" data-field="${f.k}" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list"${ph} autocomplete="off" spellcheck="false"><div class="combo-list" role="listbox"></div></div>`;
   else ctl = `<input id="${id}" data-field="${f.k}" type="${f.type || 'text'}"${f.suggest ? ` list="dl-${f.suggest}"` : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}${f.type === 'number' ? ' inputmode="decimal"' : ''}${ph} autocomplete="off">`;
   return `<div class="field${f.wide ? ' wide' : ''}" data-wrap="${f.k}"><label for="${id}">${esc(f.label)}${f.req ? '<span class="req" aria-hidden="true"> *</span>' : ''}</label>${ctl}${f.suggest ? `<div class="chips" data-chips="${f.suggest}"></div>` : ''}${f.hint ? `<small class="hint">${esc(f.hint)}</small>` : ''}</div>`;
@@ -44,7 +95,7 @@ function checksHTML(sec) {
   const c = CHECKS[sec];
   return `<div class="groups${c.cols ? ' cols' : ''}">` + c.groups.map(g => `
     <div class="group">
-      ${g.title ? `<h3>${esc(g.title)}<b class="n" data-gcount></b></h3>` : ''}
+      ${g.title ? `<h3><span>${esc(g.title)}${sec === 'action' && g.title === 'Prescriber or health care professional' ? '<span class="req" aria-hidden="true"> *</span>' : ''}</span><b class="n" data-gcount></b></h3>` : ''}
       ${g.items.map(([id, label, ph]) => optHTML(c.prefix + id, label, ph)).join('')}
     </div>`).join('') + '</div>';
 }
@@ -52,7 +103,7 @@ function checksHTML(sec) {
 function signoffHTML() {
   const person = (nameKey, label, sigKey) => `
     <div class="signer">
-      ${fieldHTML({ k: nameKey, label })}
+      ${fieldHTML({ k: nameKey, label, req: true })}
       <div class="sig">
         <div class="sig-bar"><span>Signature</span><button type="button" class="link" data-sigclear="${sigKey}">Clear</button></div>
         <canvas data-sig="${sigKey}" width="640" height="200" aria-label="${esc(label)} signature"></canvas>
@@ -60,7 +111,7 @@ function signoffHTML() {
       </div>
     </div>`;
   return `<div class="signers">${person('pharmacist', 'Intervention conducted by', 'sig_pharmacist')}${person('team_leader', 'Team leader or chief pharmacist', 'sig_leader')}</div>
-          <div class="grid narrow top-gap">${fieldHTML({ k: 'signed_date', label: 'Date signed', type: 'date' })}</div>`;
+          <div class="grid narrow top-gap">${fieldHTML({ k: 'signed_date', label: 'Date signed', type: 'date', req: true })}</div>`;
 }
 
 function sectionBody(id) {
@@ -78,7 +129,7 @@ function buildForm() {
   $('#form-sections').innerHTML = SCHEMA.sections.map(s => `
     <section class="panel" id="sec-${s.id}" data-sec="${s.id}">
       <header class="panel-head">
-        <div><h2>${esc(s.title)}</h2>${s.hint ? `<p>${esc(s.hint)}</p>` : ''}</div>
+        <div><h2>${esc(s.title)}${REQUIRED_SECTIONS.has(s.id) ? '<span class="req" aria-hidden="true"> *</span>' : ''}</h2>${s.hint ? `<p>${esc(s.hint)}</p>` : ''}</div>
         <span class="pill" data-count="${s.id}" hidden></span>
       </header>
       ${sectionBody(s.id)}
@@ -105,7 +156,12 @@ function updateCounts() {
 }
 
 function fillForm() {
-  $$('[data-field]').forEach(el => { el.value = state.fields[el.dataset.field] ?? ''; el.closest('.field').classList.remove('invalid'); });
+  $$('.panel.invalid,.group.invalid,.field.invalid').forEach(el => el.classList.remove('invalid'));
+  $$('[data-field]').forEach(el => {
+    const v = state.fields[el.dataset.field] ?? '';
+    el.value = el.dataset.dateText ? dateText(v) : v;
+  });
+  $$('[data-date-native]').forEach(el => { el.value = state.fields[el.dataset.dateNative] || ''; });
   $$('input[data-check]').forEach(el => {
     const c = state.checks[el.dataset.check];
     el.checked = !!c;
@@ -221,14 +277,32 @@ function bindForm() {
   const root = $('#form-sections');
   root.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.dateText) {
+      const iso = parseDMY(t.value);
+      state.fields[t.dataset.dateText] = iso || '';
+      const native = $(`[data-date-native="${t.dataset.dateText}"]`, root);
+      if (native) native.value = iso || '';
+      t.closest('.field').classList.remove('invalid');
+      t.closest('.panel')?.classList.remove('invalid');
+      return;
+    }
     if (t.dataset.field) {
       if (t.dataset.field === 'pharmacy' && t.value === '__new__') return;
-      state.fields[t.dataset.field] = t.value; t.closest('.field').classList.remove('invalid');
+      state.fields[t.dataset.field] = t.value;
+      t.closest('.field').classList.remove('invalid');
+      t.closest('.panel')?.classList.remove('invalid');
     }
     else if (t.dataset.note && state.checks[t.dataset.note]) state.checks[t.dataset.note].note = t.value;
   });
   root.addEventListener('change', async e => {
     const t = e.target;
+    if (t.dataset.dateNative) {
+      const k = t.dataset.dateNative;
+      state.fields[k] = t.value || '';
+      const text = $(`[data-date-text="${k}"]`, root);
+      if (text) { text.value = dateText(t.value); text.closest('.field').classList.remove('invalid'); }
+      return;
+    }
     if (t.dataset.field === 'pharmacy') {
       const previous = state.fields.pharmacy || '';
       if (t.value === '__new__') {
@@ -262,9 +336,26 @@ function bindForm() {
     if (t.checked) state.checks[k] = { on: true, note: $(`[data-note="${k}"]`).value };
     else delete state.checks[k];
     t.closest('.opt').classList.toggle('on', t.checked);
+    t.closest('.panel')?.classList.remove('invalid');
+    t.closest('.group')?.classList.remove('invalid');
     updateCounts();
   });
+  root.addEventListener('focusout', e => {
+    const t = e.target;
+    if (!t.dataset.dateText) return;
+    const iso = parseDMY(t.value);
+    if (iso) t.value = dateText(iso);
+  });
   root.addEventListener('click', e => {
+    const pick = e.target.closest('[data-date-pick]');
+    if (pick) {
+      const native = $(`[data-date-native="${pick.dataset.datePick}"]`, root);
+      if (native) {
+        native.value = state.fields[pick.dataset.datePick] || '';
+        if (native.showPicker) native.showPicker(); else native.focus();
+      }
+      return;
+    }
     const b = e.target.closest('[data-sigclear]');
     if (b) pads[b.dataset.sigclear].clear();
     const chip = e.target.closest('[data-fill]');
@@ -302,10 +393,28 @@ function bindForm() {
 
 async function save() {
   const missing = REQUIRED.filter(k => !String(state.fields[k] || '').trim());
-  if (missing.length) {
+  const missingChecks = Object.keys(REQUIRED_CHECKS).filter(sec =>
+    !$$('input[data-check]:checked', $('#sec-' + sec)).length);
+  const prescriberBox = $('[data-check="act_prescriber"]');
+  const pharmacyBox = $('[data-check="act_pharmacy"]');
+  const actionGroup = prescriberBox?.closest('.group');
+  const actionMissing = !!actionGroup && !(prescriberBox.checked || pharmacyBox.checked);
+
+  $$('.panel.invalid,.group.invalid,.field.invalid').forEach(el => el.classList.remove('invalid'));
+  if (missing.length || missingChecks.length || actionMissing) {
     missing.forEach(k => $(`[data-wrap="${k}"]`).classList.add('invalid'));
-    $(`[data-wrap="${missing[0]}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('Fill in the highlighted fields to save.', 'error');
+    missingChecks.forEach(sec => $('#sec-' + sec).classList.add('invalid'));
+    if (actionMissing) actionGroup.classList.add('invalid');
+    const first = missing.length ? $(`[data-wrap="${missing[0]}"]`)
+      : actionMissing ? actionGroup
+        : $('#sec-' + missingChecks[0]);
+    first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    const bits = [];
+    if (missing.length) bits.push('complete the highlighted fields');
+    if (actionMissing) bits.push('tick Prescriber contacted or Pharmacy contacted');
+    if (missingChecks.length) bits.push('select at least one ' + missingChecks.map(s => REQUIRED_CHECKS[s]).join(', '));
+    toast('Before saving, ' + bits.join('; ') + '.', 'error');
     return;
   }
   const btn = $('#btn-save'); btn.disabled = true;
@@ -316,7 +425,7 @@ async function save() {
       body: JSON.stringify({ data: state }),
     });
     if (!res.ok) throw new Error(await res.text());
-    remember(state.fields);
+    remember(state.fields, state.checks);
     loadPharmacies();
     if (editingId != null) {
       editingId = null; state = blank(); fillForm(); setEditUI();
@@ -344,7 +453,17 @@ function toast(msg, kind = 'ok', action) {
 }
 
 /* ---------- records ---------- */
-const fmtDate = s => { if (!s) return ''; const d = new Date(s + 'T00:00'); return isNaN(d) ? s : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fmtDate = s => {
+  if (!s) return '';
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(s);
+};
+const fmtDateTime = v => {
+  const d = new Date(v);
+  if (isNaN(d)) return String(v || '');
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 
 function selected(sec, checks) {
   const c = CHECKS[sec], out = [];
@@ -365,7 +484,8 @@ function resultStatus(checks) {
 }
 
 function filtered() {
-  const q = $('#q').value.trim().toLowerCase(), ph = $('#f-pharmacy').value, from = $('#f-from').value, to = $('#f-to').value;
+  const q = $('#q').value.trim().toLowerCase(), ph = $('#f-pharmacy').value;
+  const from = parseDMY($('#f-from').value), to = parseDMY($('#f-to').value);
   return records.filter(r => {
     const f = r.data.fields;
     if (ph && f.pharmacy !== ph) return false;
@@ -454,7 +574,7 @@ function detailHTML(r) {
       ${f.labs ? `<section class="d-sec"><h3>Lab readings and notes</h3><p class="d-text">${esc(f.labs)}</p></section>` : ''}
       ${blocks}
       ${sigs ? `<section class="d-sec"><h3>Sign-off${f.signed_date ? ', ' + esc(fmtDate(f.signed_date)) : ''}</h3><div class="d-sigs">${sigs}</div></section>` : ''}
-      <p class="d-foot">Record #${r.id}. Created ${esc(new Date(r.created_at).toLocaleString())}${r.updated_at !== r.created_at ? `, edited ${esc(new Date(r.updated_at).toLocaleString())}` : ''}.</p>
+      <p class="d-foot">Record #${r.id}. Created ${esc(fmtDateTime(r.created_at))}${r.updated_at !== r.created_at ? `, edited ${esc(fmtDateTime(r.updated_at))}` : ''}.</p>
     </div>
     <div class="d-actions">
       <button type="button" class="btn danger-ghost" data-del="${r.id}" title="Needs the admin PIN">Delete (admin)</button>
@@ -509,15 +629,15 @@ function bindRecords() {
 function exportCSV(list) {
   const flat = (sec, r) => selected(sec, r.data.checks).flatMap(g => g.items.map(i => (g.title ? g.title + ': ' : '') + i.label + (i.note ? ` (${i.note})` : ''))).join('; ');
   const cols = [
-    ['ID', r => r.id], ['Date', r => r.data.fields.date], ['Pharmacy', r => r.data.fields.pharmacy], ['Ward', r => r.data.fields.ward],
+    ['ID', r => r.id], ['Date', r => fmtDate(r.data.fields.date)], ['Pharmacy', r => r.data.fields.pharmacy], ['Ward', r => r.data.fields.ward],
     ['Pharmacy MRN', r => r.data.fields.mrn], ['Patient initials', r => r.data.fields.initials], ['Age', r => r.data.fields.age],
     ['Gender', r => r.data.fields.gender], ['Weight', r => r.data.fields.weight], ['Height', r => r.data.fields.height],
     ['Lab readings and notes', r => r.data.fields.labs], ['Drug', r => r.data.fields.drug_name], ['Condition', r => r.data.fields.disease],
     ['Drug-related problem', r => flat('problem', r)], ['What was done', r => flat('action', r)],
     ['Intervention specifics', r => r.data.fields.specifics], ['Recommendations', r => flat('recommend', r)],
     ['Result', r => flat('result', r)], ['Hours', r => r.data.fields.hours], ['Expected outcome', r => flat('outcome', r)],
-    ['Pharmacist', r => r.data.fields.pharmacist], ['Team leader', r => r.data.fields.team_leader], ['Date signed', r => r.data.fields.signed_date],
-    ['Created', r => r.created_at],
+    ['Pharmacist', r => r.data.fields.pharmacist], ['Team leader', r => r.data.fields.team_leader], ['Date signed', r => fmtDate(r.data.fields.signed_date)],
+    ['Created', r => fmtDateTime(r.created_at)],
   ];
   const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const csv = '\ufeff' + [cols.map(c => q(c[0])).join(','), ...list.map(r => cols.map(c => q(c[1](r))).join(','))].join('\r\n');

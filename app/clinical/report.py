@@ -195,6 +195,11 @@ def fill_report_xlsx(values: Dict[str, int], month: str, pharmacy: str, submitte
         order = z.namelist()
         files = {n: z.read(n) for n in order}
 
+    files["xl/styles.xml"] = files["xl/styles.xml"].replace(
+        b'formatCode="[$-409]m/d/yyyy"', b'formatCode="dd/mm/yyyy"')
+    files["xl/sharedStrings.xml"] = files["xl/sharedStrings.xml"].replace(
+        b"mm/dd/yyyy", b"dd/mm/yyyy")
+
     sheet = etree.fromstring(files["xl/worksheets/sheet1.xml"])
     cells = {c.get("r"): c for c in sheet.iter(q("c")) if int(re.sub(r"\D", "", c.get("r"))) <= 80}
 

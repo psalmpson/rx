@@ -135,10 +135,10 @@ def clean(s: Any) -> str:
     return str(s or "").replace("\r", "").encode("cp1252", "replace").decode("cp1252")
 
 
-def mdy(s: str) -> str:
+def dmy(s: str) -> str:
     try:
         y, m, d = str(s).split("-")
-        return f"{m}/{d}/{y}"
+        return f"{d}/{m}/{y}"
     except ValueError:
         return clean(s)
 
@@ -342,7 +342,7 @@ def render_pdf(record: Dict[str, Any]) -> bytes:
         fit(c, label, x + 3, top - lab_h + 4.6, w - 5, "Helvetica-Bold", 6.4, 4.6)
         val = fields_h.get(key, "")
         if key == "date":
-            val = mdy(val)
+            val = dmy(val)
         val = clean(val)
         if val:
             c.setFillColorRGB(*INK)
@@ -395,7 +395,7 @@ def render_pdf(record: Dict[str, Any]) -> bytes:
     c.drawString(MX, 52, "Date:")
     c.line(58, 50, 190, 50)
     c.setFont("Times-Roman", 9)
-    c.drawCentredString(124, 40, "mm/dd/yyyy")
+    c.drawCentredString(124, 40, "dd/mm/yyyy")
     c.setFont("Times-Roman", 7)
     c.drawString(MX, 20, "Date Issued: May 2018")
     c.drawCentredString(PAGE_W / 2, 20, "Revision #: 4.0")
@@ -407,12 +407,12 @@ def render_pdf(record: Dict[str, Any]) -> bytes:
     if fields.get("team_leader"):
         fit(c, fields["team_leader"], MX + 6, l2 + 3, 310, size=9, min_size=5)
     if fields.get("signed_date"):
-        c.setFont("Helvetica", 9); c.drawString(62, 52, mdy(fields["signed_date"]))
+        c.setFont("Helvetica", 9); c.drawString(62, 52, dmy(fields["signed_date"]))
     draw_signature(c, fields.get("sig_pharmacist"), sx0, sx1, l1)
     draw_signature(c, fields.get("sig_leader"), sx0, sx1, l2)
 
     if ov:
-        label = f"Record #{record.get('id', '')}  |  {clean(fields.get('initials'))}  |  {mdy(fields.get('date', ''))}"
+        label = f"Record #{record.get('id', '')}  |  {clean(fields.get('initials'))}  |  {dmy(fields.get('date', ''))}"
         continuation(c, ov, label)
 
     c.save()
